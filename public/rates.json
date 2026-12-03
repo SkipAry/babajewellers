@@ -1,19 +1,19 @@
 {
   "gold": {
-    "24k": 12458,
-    "22k": 11530,
-    "18k": 9751
+    "24k": 12628,
+    "22k": 11688,
+    "18k": 9884
   },
   "silver": {
-    "999": 155
+    "999": 162
   },
   "silverItems": {
-    "payal": 155,
-    "jodavi": 160
+    "payal": 162,
+    "jodavi": 167
   },
   "unit": "INR per gram",
-  "updatedAt": "2026-12-02T12:24:04.206+05:30",
-  "quotedAt": "2026-12-02T12:24:04.206+05:30",
+  "updatedAt": "2026-12-03T11:38:42.046+05:30",
+  "quotedAt": "2026-12-03T11:38:42.046+05:30",
   "goldStatus": "fresh",
   "silverStatus": "fresh",
   "source": "manual"
