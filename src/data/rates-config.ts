@@ -221,16 +221,6 @@ export type PublishedRates = {
      them, and publishing a purity nobody quoted meant publishing a guess. */
   gold: { "24k": number; "22k": number; "18k": number };
   silver: { "999": number };
-  /**
-   * The two silver items the shop actually prices, in ₹ per gram.
-   *
-   * Present only when the rates were set by hand — the shop gives Payal
-   * and Jodavi their own figures, and the gap between them is not fixed
-   * (₹5/g on 20 Nov 2026, ₹4/g on the 21st). When absent, the display
-   * derives both from `silver["999"]` using the premiums in
-   * SILVER_PRODUCTS.
-   */
-  silverItems?: { payal: number; jodavi: number };
   unit: "INR per gram";
   /** ISO 8601 with +05:30 offset. When WE last refreshed successfully. */
   updatedAt: string;
@@ -263,7 +253,7 @@ export const ratesCopy = {
   heading: "Today's Gold & Silver Rates",
   label: "Live Rates",
   intro:
-    "Gold per 10 grams, silver items per kilogram. Updated every morning. Ask in store for the exact rate at the time of purchase.",
+    "Gold per 10 grams, silver per kilogram. Updated every morning. Ask in store for the exact rate at the time of purchase.",
   disclaimer:
     "Rates are indicative and may vary at the time of purchase. GST, making charges and other applicable charges may be additional.",
   delayed: "Rate update delayed — showing the last confirmed rates.",

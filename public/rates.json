@@ -7,13 +7,9 @@
   "silver": {
     "999": 162
   },
-  "silverItems": {
-    "payal": 162,
-    "jodavi": 167
-  },
   "unit": "INR per gram",
-  "updatedAt": "2026-12-03T11:38:42.046+05:30",
-  "quotedAt": "2026-12-03T11:38:42.046+05:30",
+  "updatedAt": "2026-12-03T17:04:18.050+05:30",
+  "quotedAt": "2026-12-03T17:04:18.050+05:30",
   "goldStatus": "fresh",
   "silverStatus": "fresh",
   "source": "manual"

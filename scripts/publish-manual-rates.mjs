@@ -40,7 +40,7 @@ function fail(msg) {
 /* Rates may arrive two ways:
      - from data/manual-rates.json (editing the file, then `npm run rates:manual`)
      - from command-line flags, which is how the GitHub workflow passes
-       the five numbers typed on a phone.
+       the four numbers typed on a phone.
    The flags win when present, and are written back into the file so the
    two paths never disagree about what was last published. */
 function fromFlags() {
@@ -51,17 +51,17 @@ function fromFlags() {
     const n = Number(raw);
     return Number.isFinite(n) ? n : NaN;
   };
-  const keys = ["g24", "g22", "g18", "payal", "jodavi"];
+  const keys = ["g24", "g22", "g18", "silver"];
   const vals = Object.fromEntries(keys.map((k) => [k, get(k)]));
   if (keys.every((k) => vals[k] === null)) return null;
   for (const k of keys) {
-    if (vals[k] === null) fail(`--${k}= was not supplied (all five rates are required)`);
+    if (vals[k] === null) fail(`--${k}= was not supplied (all four rates are required)`);
     if (Number.isNaN(vals[k])) fail(`--${k}= is not a number`);
   }
   return {
     date: istToday(),
     gold10g: { "24k": vals.g24, "22k": vals.g22, "18k": vals.g18 },
-    silverKg: { payal: vals.payal, jodavi: vals.jodavi },
+    silverKg: vals.silver,
   };
 }
 
@@ -81,20 +81,16 @@ for (const k of ["24k", "22k", "18k"]) {
   if (!positive(v)) fail(`gold10g.${k} missing or not a positive number`);
   if (v < 20000 || v > 500000) fail(`gold10g.${k} = ${v} is outside the sane range for ₹/10g — check for a missing or extra digit`);
 }
-for (const k of ["payal", "jodavi"]) {
-  const v = m.silverKg?.[k];
-  if (!positive(v)) fail(`silverKg.${k} missing or not a positive number`);
-  if (v < 20000 || v > 1000000) fail(`silverKg.${k} = ${v} is outside the sane range for ₹/kg — check for a missing or extra digit`);
+if (!positive(m.silverKg)) fail("silverKg missing or not a positive number");
+if (m.silverKg < 20000 || m.silverKg > 1000000) {
+  fail(`silverKg = ${m.silverKg} is outside the sane range for ₹/kg — check for a missing or extra digit`);
 }
 const { "24k": g24, "22k": g22, "18k": g18 } = m.gold10g;
 if (!(g24 > g22 && g22 > g18)) fail(`purities out of order: 24K ${g24}, 22K ${g22}, 18K ${g18}`);
 
 const out = {
   gold: { "24k": g24 / 10, "22k": g22 / 10, "18k": g18 / 10 },
-  /* silver["999"] carries Payal, the lower of the two, so anything that
-     still reads a single silver figure gets the shop's base number. */
-  silver: { "999": m.silverKg.payal / 1000 },
-  silverItems: { payal: m.silverKg.payal / 1000, jodavi: m.silverKg.jodavi / 1000 },
+  silver: { "999": m.silverKg / 1000 },
   unit: "INR per gram",
   updatedAt: istISO(),
   quotedAt: istISO(),
@@ -133,5 +129,5 @@ try {
 console.log(
   `Published ${today} from manual-rates.json:\n` +
     `  24K ₹${g24.toLocaleString("en-IN")}/10g   22K ₹${g22.toLocaleString("en-IN")}/10g   18K ₹${g18.toLocaleString("en-IN")}/10g\n` +
-    `  Payal ₹${m.silverKg.payal.toLocaleString("en-IN")}/kg   Jodavi ₹${m.silverKg.jodavi.toLocaleString("en-IN")}/kg`
+    `  Silver 999 ₹${m.silverKg.toLocaleString("en-IN")}/kg`
 );

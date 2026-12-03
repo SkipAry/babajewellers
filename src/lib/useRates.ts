@@ -111,29 +111,21 @@ export const RATE_ROWS = [
 ] as const;
 
 /**
- * Silver, sold as finished items rather than as a metal rate.
+ * Silver, as one published rate.
  *
- * The rate card prices two products per kilogram instead of quoting
- * silver 999, so the site does the same. `premiumPerGram` is what each
- * item carries OVER the published silver rate, in ₹/g.
- *
- * ⚠ ASSUMPTION, from the card dated 20 Nov 2026: Payal was ₹1,52,000/kg
- * against a published silver rate of ₹152/g (premium 0), and Jodavi was
- * ₹1,57,000/kg (premium ₹5). That is ONE day's reading. If the gap
- * between the two is not always ₹5, these two numbers are what to change
- * — nothing else needs touching.
+ * This was briefly split into Payal and Jodavi, priced per item from the
+ * shop's rate card. Reverted 3 Dec 2026 at the owner's request: the two
+ * item rates moved independently (the gap between them was ₹5/g on
+ * 20 Nov and ₹4/g on the 21st), so they could not be derived and had to
+ * be typed separately every morning for no gain over one silver figure.
  */
-export const SILVER_PRODUCTS = [
-  { key: "payal", label: "Payal", sub: "Anklets", premiumPerGram: 0 },
-  { key: "jodavi", label: "Jodavi", sub: "Toe Rings", premiumPerGram: 5 },
-] as const;
+export const SILVER_ROW = { key: "999", label: "Silver 999" } as const;
 
 /** Gold: ₹/g -> ₹ per 10 grams. */
 export const per10g = (perGram: number) => perGram * 10;
 
-/** Silver item: ₹/g + its premium -> ₹ per kilogram. */
-export const perKg = (silverPerGram: number, premiumPerGram: number) =>
-  (silverPerGram + premiumPerGram) * 1000;
+/** Silver: ₹/g -> ₹ per kilogram, the unit the shop quotes it in. */
+export const perKg = (perGram: number) => perGram * 1000;
 
 export const inr = (n: number) =>
   `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(n)}`;
@@ -197,17 +189,14 @@ export function displayRows(data: PublishedRates): DisplayRow[] {
     value: per10g(data.gold[r.key as keyof PublishedRates["gold"]]),
     unit: "per 10 grams" as const,
   }));
-  /* Hand-set item rates win when present: the shop prices Payal and
-     Jodavi independently, so a derived premium would overwrite a real
-     number with a guess. */
-  const silver = SILVER_PRODUCTS.map((p) => ({
-    key: p.key,
-    label: p.label,
-    sub: p.sub,
-    value: data.silverItems
-      ? data.silverItems[p.key as "payal" | "jodavi"] * 1000
-      : perKg(data.silver["999"], p.premiumPerGram),
-    unit: "per kilogram" as const,
-  }));
+  const silver = [
+    {
+      key: SILVER_ROW.key,
+      label: SILVER_ROW.label,
+      sub: null,
+      value: perKg(data.silver["999"]),
+      unit: "per kilogram" as const,
+    },
+  ];
   return [...gold, ...silver];
 }

@@ -191,16 +191,12 @@ export function locationMetaCtrTest(town: string, slug: string) {
   return { title, description, slug, fresh };
 }
 
-/* Matches the shop's printed rate card: gold by carat per 10 grams, then
-   the two silver items per kilogram. `premium` is ₹/g over the published
-   silver rate — see SILVER_PRODUCTS in lib/useRates for where those two
-   figures came from and what to change if they move. */
+/* The shop's units: gold by carat per 10 grams, silver per kilogram. */
 const RATE_ROWS = [
   { key: "24k", label: "24 Carat", note: "Coins and bars", unit: "/10g" },
   { key: "22k", label: "22 Carat", note: "Most jewellery", unit: "/10g" },
   { key: "18k", label: "18 Carat", note: "Stone-set designs", unit: "/10g" },
-  { key: "payal", label: "Payal", note: "Anklets", unit: "/kg", premium: 0 },
-  { key: "jodavi", label: "Jodavi", note: "Toe Rings", unit: "/kg", premium: 5 },
+  { key: "999", label: "Silver 999", note: "Fine silver", unit: "/kg" },
 ] as const;
 
 function formatUpdated(iso: string) {
@@ -285,9 +281,8 @@ export default function LocationRatePage({
                         </th>
                         <td className="px-5 py-5 text-right font-display text-xl font-bold text-maroon-deep">
                           {inr(
-                            "premium" in row
-                              ? (data.silverItems?.[row.key as "payal" | "jodavi"] ??
-                                  data.silver["999"] + row.premium) * 1000
+                            row.key === "999"
+                              ? data.silver["999"] * 1000
                               : data.gold[row.key as "24k" | "22k" | "18k"] * 10
                           )}
                           <span className="text-sm font-normal text-ink/60">

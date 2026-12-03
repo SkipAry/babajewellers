@@ -130,8 +130,7 @@ export default function RatesMenu({ onOpen, variant }: Props) {
                     { key: "24k", label: "24 Carat", sub: null, value: null, unit: "per 10 grams" },
                     { key: "22k", label: "22 Carat", sub: null, value: null, unit: "per 10 grams" },
                     { key: "18k", label: "18 Carat", sub: null, value: null, unit: "per 10 grams" },
-                    { key: "payal", label: "Payal", sub: "Anklets", value: null, unit: "per kilogram" },
-                    { key: "jodavi", label: "Jodavi", sub: "Toe Rings", value: null, unit: "per kilogram" },
+                    { key: "999", label: "Silver 999", sub: null, value: null, unit: "per kilogram" },
                   ]
               ).map(
                 (row) => {

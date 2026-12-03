@@ -2,13 +2,13 @@
 #
 # GitHub mobile app (or github.com in a phone browser):
 #   Actions -> "Publish today's rates" -> Run workflow
-#   -> five boxes -> Run.
+#   -> four boxes -> Run.
 #
 # Runs on GitHub's servers, so the shop computer can be off. Commas and
 # ₹ signs are stripped, so "1,23,250" and "123250" both work.
 #
 # Nothing is published unless every check in scripts/publish-manual-rates.mjs
-# passes — purities in order, each figure in a sane range, all five given.
+# passes — purities in order, each figure in a sane range, all four given.
 # A refusal leaves the current board up rather than showing a wrong price.
 
 name: Publish today's rates
@@ -25,11 +25,8 @@ on:
       g18:
         description: "18 Carat — ₹ per 10 grams (e.g. 95000)"
         required: true
-      payal:
-        description: "Payal / Anklets — ₹ per kilogram (e.g. 148500)"
-        required: true
-      jodavi:
-        description: "Jodavi / Toe Rings — ₹ per kilogram (e.g. 152500)"
+      silver:
+        description: "Silver 999 — ₹ per kilogram (e.g. 162000)"
         required: true
 
 concurrency:
@@ -54,8 +51,7 @@ jobs:
             --g24='${{ inputs.g24 }}' \
             --g22='${{ inputs.g22 }}' \
             --g18='${{ inputs.g18 }}' \
-            --payal='${{ inputs.payal }}' \
-            --jodavi='${{ inputs.jodavi }}'
+            --silver='${{ inputs.silver }}'
 
       - name: Commit if anything changed
         run: |

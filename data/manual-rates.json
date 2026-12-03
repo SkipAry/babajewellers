@@ -1,13 +1,9 @@
 {
-  "_comment": "Rates the shop sets by hand. These OVERRIDE the PNG benchmark, but only on the date below — a past date is ignored and the job falls back to the benchmark with a loud warning, because serving a stale hand-typed price is worse than serving an automatic one. To keep manual control, update this file (and the date) each day.",
   "date": "2026-12-03",
   "gold10g": {
     "24k": 126280,
     "22k": 116880,
     "18k": 98840
   },
-  "silverKg": {
-    "payal": 162000,
-    "jodavi": 167000
-  }
+  "silverKg": 162000
 }

@@ -140,16 +140,12 @@ export const metadata: Metadata = {
   },
 };
 
-/* Mirrors the shop's printed rate card — gold by carat per 10 grams,
-   silver as the two items it actually sells, per kilogram. `premium` is
-   ₹/g over the published silver rate; see SILVER_PRODUCTS in
-   lib/useRates for where those figures came from. */
+/* The shop's units: gold by carat per 10 grams, silver per kilogram. */
 const RATE_ROWS = [
   { key: "24k", label: "24 Carat", note: "Purest form — coins and bars", unit: "/10g" },
   { key: "22k", label: "22 Carat", note: "What most jewellery is made in", unit: "/10g" },
   { key: "18k", label: "18 Carat", note: "Stone-set and lighter designs", unit: "/10g" },
-  { key: "payal", label: "Payal", note: "Anklets", unit: "/kg", premium: 0 },
-  { key: "jodavi", label: "Jodavi", note: "Toe Rings", unit: "/kg", premium: 5 },
+  { key: "999", label: "Silver 999", note: "Fine silver", unit: "/kg" },
 ] as const;
 
 /**
@@ -295,9 +291,8 @@ export default function GoldRatePage() {
                     <dl className="m-0 divide-y divide-maroon/10">
                       {RATE_ROWS.map((row) => {
                         const value =
-                          "premium" in row
-                            ? (data.silverItems?.[row.key as "payal" | "jodavi"] ??
-                                data.silver["999"] + row.premium) * 1000
+                          row.key === "999"
+                            ? data.silver["999"] * 1000
                             : data.gold[row.key as "24k" | "22k" | "18k"] * 10;
                         return (
                           <div
