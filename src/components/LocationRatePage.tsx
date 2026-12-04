@@ -87,6 +87,28 @@ export const IST_TODAY = new Intl.DateTimeFormat("en-IN", {
   year: "numeric",
 }).format(new Date());
 
+/**
+ * How far the shop is from each town it has a page for.
+ *
+ * This is the only fact in the metadata that a national rate aggregator
+ * cannot reproduce, so it carries the description. Distances are the ones
+ * already stated in each page's own intro copy — keep the two in step.
+ */
+const TOWN_DISTANCE: Record<string, string> = {
+  Shikrapur: "in Shikrapur itself",
+  "Talegaon Dhamdhere": "4 km from Talegaon Dhamdhere",
+  Sanaswadi: "5 km from Sanaswadi",
+  Ranjangaon: "14 km from Ranjangaon",
+  Wagholi: "20 km from Wagholi",
+  Shirur: "35 km from Shirur",
+};
+
+/* Falls back to a plain "in <town>" so a new town page still renders a
+   sensible description on the day it is added, before anyone remembers
+   to measure the road distance. */
+const townDistance = (town: string) =>
+  TOWN_DISTANCE[town] ?? `serving ${town}`;
+
 /** Build-time title/description for a town page, price front-loaded. */
 export function locationMeta(town: string, slug: string) {
   const r = readRates();
@@ -109,9 +131,10 @@ export function locationMeta(town: string, slug: string) {
 }
 
 /**
- * CTR-test metadata. Used ONLY by /gold-rate-shikrapur/ and
- * /gold-rate-shirur/; the other four towns keep `locationMeta` above and
- * act as the control group, so any CTR movement can be attributed.
+ * Metadata for every town page. This began as a CTR test against
+ * `locationMeta` on Shikrapur and Shirur only; the variant won and was
+ * rolled out to all six, so there is no longer a control group and
+ * `locationMeta` survives only as the not-fresh fallback.
  *
  * ── WHY IT DIFFERS ────────────────────────────────────────────────
  *
@@ -174,19 +197,52 @@ export function locationMetaCtrTest(town: string, slug: string) {
           ? plain
           : `Gold Rate Today ${town}: 22K ${k22}/10g`;
 
-  /* 22K only, then three reasons the SERP cannot satisfy. Marathi last
-     but inside the ~155 Google renders — the Marathi rate query converts
-     at 8.4% against 1.2% for its English twin. */
+  /* ── The description must NOT repeat the rate in the title ──────
+     Measured 4 Dec 2026. The making-charge offer expired, and with it
+     the only clause that was not already in the title. What was left —
+     "22K gold ₹X/10g in Town today. See how it has moved over the last
+     7 days." — put the rate in front of the searcher twice and gave
+     them nothing to click for. Search Console over that period:
+
+       Ranjangaon   135 impressions,   1 click  (0.7%)  at position 3
+       Talegaon     252 impressions,   0 clicks
+       Sanaswadi     54 impressions,   0 clicks
+
+     Ranjangaon was ranking THIRD and still taking one click in 135.
+     That is not a ranking problem, and no amount of position fixes it.
+     Google had also started rewriting the snippet — the live SERP showed
+     "Gold rates per 10 grams and. Rates are indicative…", a sentence cut
+     mid-clause, which is what Google does when the supplied description
+     is too thin to use.
+
+     So the rate is gone from here and the space goes to the one thing
+     the national aggregators above us (Kalyan, HDFC, PolicyBazaar, 5paisa)
+     structurally cannot say: we are a shop at a known distance from the
+     searcher, and this is the rate at our own counter rather than a
+     notional "Pune" average. Marathi stays last but inside the ~155
+     Google renders — the Marathi rate query converts at 8.4% against
+     1.2% for its English twin. */
   const offerClause = pct
-    ? `${pct}% making charges${
+    ? ` ${pct}% making charges${
         makingChargeOffer?.validTill
           ? ` till ${new Date(makingChargeOffer.validTill).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`
           : ""
-      }. `
+      }.`
     : "";
-  const description =
-    `22K gold ${k22}/10g in ${town} today. ${offerClause}` +
-    `See how it has moved over the last 7 days. आजचा सोन्याचा भाव.`;
+  /* Built long, then trimmed — the same ladder the title uses, and for
+     the same reason: an offer clause plus the longest town name runs to
+     174 characters, and Google cuts at roughly 155. Every rung is a
+     complete sentence; the Marathi always survives, because it is the
+     clause that earns the click. */
+  const lead = `Our counter rate, ${townDistance(town)} — not a city average.`;
+  const tail = `See the 7-day trend. आजचा सोन्याचा भाव.`;
+  const rungs = [
+    `${lead}${offerClause} BIS Hallmarked, open 8:30 AM–9 PM. ${tail}`,
+    `${lead}${offerClause} BIS Hallmarked. ${tail}`,
+    `${lead}${offerClause} ${tail}`,
+    `${lead} ${tail}`,
+  ];
+  const description = rungs.find((d) => d.length <= 155) ?? rungs[rungs.length - 1];
 
   return { title, description, slug, fresh };
 }
