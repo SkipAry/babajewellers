@@ -40,9 +40,9 @@ export const metadata: Metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/models/hero-model.webp",
+        url: "/og.jpg",
         width: 1200,
-        height: 1800,
+        height: 630,
         alt: "Traditional gold jewellery from Baba Jewellers",
       },
     ],
@@ -94,43 +94,24 @@ export default function Page() {
         </p>
       </div>
 
-      {/* ── Dhamdhere, not Dabhade ──────────────────────────────────
-          Measured on the live SERP, 4 Dec 2026: searching "gold rate
-          today talegaon dhamdhere" returns Talegaon DABHADE results —
-          JustDial Dabhade, PNG's Dabhade store, indiagoldrate's Dabhade
-          page. Dabhade is in Maval taluka out past Lonavala, roughly 60
-          km the other side of Pune, and it is far larger, so Google
-          treats it as the likelier intent.
-
-          This page had 252 impressions and zero clicks in the period.
-          Some of those impressions are almost certainly this confusion:
-          the page surfaces, the searcher cannot tell from the snippet
-          which Talegaon it means, and does not click.
-
-          Naming the taluka, the district and the pincode is the cheapest
-          signal that separates the two. It is also true and useful to a
-          human, which is the test for whether a disambiguation line is
-          worth the space. */}
+      {/* Which Talegaon. Search Console, 27 Nov - 24 Dec 2026: nearly all of
+          this page's 1,972 impressions were for "talegaon" or "talegaon
+          dabhade", a different town the other side of Pune, at position ~10
+          and 0.2% CTR. The other town was named in an h2 here, which is the
+          strongest on-page signal there is, so it is now named once, in
+          body text only. Do not put it back in a heading. */}
       <h2 className="mt-12 font-display text-3xl font-bold text-maroon-deep">
-        Talegaon Dhamdhere, not Talegaon Dabhade
+        Talegaon Dhamdhere, Shirur taluka
       </h2>
       <div className="mt-6 space-y-5 text-base leading-relaxed text-ink/80">
         <p>
-          Two places in Pune district are called Talegaon. This page is for{" "}
-          <strong>Talegaon Dhamdhere</strong> — Shirur taluka, pincode
-          412208, on the Shikrapur road off the Pune–Nagar highway. The
-          other, Talegaon Dabhade, is in Maval taluka beyond Lonavala,
-          about 60 km west, and we do not serve it.
+          This page is for <strong>Talegaon Dhamdhere</strong> in Shirur
+          taluka, pincode 412208, on the Shikrapur road off the Pune–Nagar
+          highway. It is not Talegaon Dabhade, which is in Maval taluka on
+          the Mumbai side of Pune.
         </p>
         <p lang="mr">
           <strong>तळेगाव ढमढेरे</strong> — शिरूर तालुका, पुणे जिल्हा, पिन ४१२२०८.
-          तळेगाव दाभाडे नव्हे.
-        </p>
-        <p>
-          The gold rate itself is the same metal price nationwide, so a
-          Dabhade page and this one quote the same metal. What differs is
-          which shop is near enough to walk into — and from Talegaon
-          Dhamdhere, ours is four kilometres away.
         </p>
       </div>
 

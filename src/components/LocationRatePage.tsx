@@ -109,6 +109,14 @@ const TOWN_DISTANCE: Record<string, string> = {
 const townDistance = (town: string) =>
   TOWN_DISTANCE[town] ?? `serving ${town}`;
 
+const TOWN_MR: Record<string, string> = {
+  "Talegaon Dhamdhere": "तळेगाव ढमढेरे",
+  Sanaswadi: "सणसवाडी",
+  Ranjangaon: "रांजणगाव",
+  Wagholi: "वाघोली",
+  Shirur: "शिरूर",
+};
+
 /** Build-time title/description for a town page, price front-loaded. */
 export function locationMeta(town: string, slug: string) {
   const r = readRates();
@@ -242,7 +250,21 @@ export function locationMetaCtrTest(town: string, slug: string) {
     `${lead}${offerClause} ${tail}`,
     `${lead} ${tail}`,
   ];
-  const description = rungs.find((d) => d.length <= 155) ?? rungs[rungs.length - 1];
+  /* The five outlying towns, rewritten 26 Dec 2026. The rungs above did not
+     lift them: Ranjangaon went from 1.4% CTR (13 Nov - 3 Dec) to 0.9%
+     (4 - 24 Dec). They never say "gold rate" or "सोन्याचा दर", so Google
+     ignored them and quoted body text instead. These use the words people
+     type, including the town in Marathi. Shikrapur is at 12% CTR and keeps
+     its own. */
+  const mr = TOWN_MR[town];
+  const outlying = [
+    `Gold rate today for ${town}: 24K, 22K, 18K and silver at our Shikrapur counter, ` +
+      `${townDistance(town).split(" from")[0]} away.${offerClause} 7-day trend. आजचा सोन्याचा दर, ${mr}.`,
+    `Gold rate today for ${town}: 24K, 22K, 18K and silver, ` +
+      `${townDistance(town).split(" from")[0]} away.${offerClause} आजचा सोन्याचा दर, ${mr}.`,
+  ];
+  const description =
+    (mr ? outlying : rungs).find((d) => d.length <= 155) ?? rungs[rungs.length - 1];
 
   return { title, description, slug, fresh };
 }
@@ -317,7 +339,7 @@ export default function LocationRatePage({
               <div className="mt-10 overflow-hidden rounded-sm border border-maroon/15 bg-ivory">
                 <table className="w-full">
                   <caption className="sr-only">
-                    Gold rates per 10 grams and silver item rates per kilogram for{" "}
+                    Gold rates per 10 grams and the silver rate per kilogram for{" "}
                     {town}, {IST_TODAY}
                   </caption>
                   <tbody>
@@ -370,19 +392,19 @@ export default function LocationRatePage({
         <section className="bg-ivory-warm py-14 md:py-16" lang="mr">
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
             <h2 className="font-display text-3xl font-bold text-maroon-deep">
-              {townMr} — आजचा सोन्याचा भाव
+              {townMr} — आजचा सोन्याचा दर
             </h2>
             <p className="mt-5 text-base leading-relaxed text-ink/80">
               {townMr === "शिक्रापूर" ? (
                 <>
-                  सोन्याचा दर जगभरात एकच असतो आणि तो रोज बदलतो. वरील दर
+                  सोन्याचा दर रोज बदलतो. वरील दर
                   दररोज सकाळी अद्ययावत केला जातो. आमची दोन्ही दुकाने
                   शिक्रापूरमध्ये आहेत.
                 </>
               ) : (
                 <>
-                  सोन्याचा दर जगभरात एकच असतो, त्यामुळे {townMr} आणि
-                  शिक्रापूरमध्ये भाव वेगळा नाही. वरील दर दररोज सकाळी
+                  {townMr} येथील ग्राहकांसाठी वेगळा दर नाही — आमच्या
+                  शिक्रापूरच्या दुकानातील दरच वर दिला आहे. तो दररोज सकाळी
                   अद्ययावत केला जातो. आमची दोन्ही दुकाने शिक्रापूरमध्ये
                   आहेत.
                 </>
@@ -396,7 +418,28 @@ export default function LocationRatePage({
         </section>
 
         <section className="bg-ivory py-16 md:py-20">
-          <div className="mx-auto max-w-3xl px-4 sm:px-6">{children}</div>
+          <div className="mx-auto max-w-3xl px-4 sm:px-6">
+            {children}
+            {/* Each town page had exactly one internal link, from
+                /gold-rate-shikrapur/. Bare town names as anchors, for the
+                cannibalisation reason documented on that page. */}
+            <p className="mt-12 text-base leading-relaxed text-ink/80">
+              Coming from somewhere else?{" "}
+              {Object.keys(TOWN_DISTANCE)
+                .filter((t) => t !== town)
+                .map((t, i) => (
+                  <span key={t}>
+                    {i > 0 ? " · " : ""}
+                    <a
+                      href={`/gold-rate-${t.toLowerCase().replace(/\s+/g, "-")}/`}
+                      className="inline-block py-1 font-semibold text-maroon underline underline-offset-4 hover:text-maroon-soft"
+                    >
+                      {t}
+                    </a>
+                  </span>
+                ))}
+            </p>
+          </div>
         </section>
 
         <section className="bg-maroon-deep py-16 md:py-20">

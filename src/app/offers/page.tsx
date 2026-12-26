@@ -71,7 +71,9 @@ const pageTitle = makingPct
   ? `Gold Jewellery Offers Shikrapur: Only ${makingPct}% Making Charges`
   : liveOccasion
     ? `${liveOccasion} Offers on Gold Jewellery in Shikrapur`
-    : "Gold & Silver Jewellery Offers in Shikrapur, Pune";
+    : offers[0]
+      ? `${offers[0].headline} — Shikrapur, Pune`
+      : "Gold & Silver Jewellery Offers in Shikrapur, Pune";
 
 /* The h1 carries the same hook as the title. A snippet that promises
    "Only 6% making charges" and a page whose heading says "Offers" is a
@@ -80,7 +82,9 @@ const pageHeading = makingPct
   ? `Only ${makingPct}% Making Charges on Gold Jewellery in Shikrapur`
   : liveOccasion
     ? `${liveOccasion} Offers on Gold Jewellery in Shikrapur`
-    : "Gold & Silver Jewellery Offers in Shikrapur, Pune";
+    : offers[0]
+      ? `${offers[0].headline} in Shikrapur`
+      : "Gold & Silver Jewellery Offers in Shikrapur, Pune";
 
 const DEV_DIGITS = "०१२३४५६७८९";
 const toDevanagari = (n: number) =>
@@ -109,7 +113,7 @@ const offersDescription = (() => {
      the part of the snippet doing the heavy lifting on CTR. */
   const mr = makingPct
     ? `सोन्याच्या दागिन्यांवर फक्त ${toDevanagari(makingPct)}% घडणावळ.`
-    : "सोन्या-चांदीच्या दागिन्यांवर ऑफर.";
+    : `${lead.headlineMr}.`;
   const head = makingPct
     ? `Only ${makingPct}% making charges on all gold jewellery`
     : lead.headline;
@@ -147,7 +151,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: liveOccasion
       ? `${liveOccasion} Offers on Gold Jewellery — Baba Jewellers, Shikrapur`
-      : "Running Offers on Gold & Silver Jewellery — Shikrapur, Pune",
+      : pageTitle,
     description:
       offerSummary ||
       "Current gold and silver jewellery offers at Baba Jewellers, Shikrapur.",
@@ -350,8 +354,8 @@ export default function OffersPage() {
               <p>
                 Offers apply to making charges only. The metal rate and GST are
                 charged as normal and are shown to you separately, as they
-                always are. Offers cannot be combined with each other, and run
-                until the date shown above or until we announce otherwise.
+                always are. Offers cannot be combined with each other. Ask in
+                store how long an offer runs.
               </p>
               <p>
                 Planning a wedding purchase? Making charges matter most on the

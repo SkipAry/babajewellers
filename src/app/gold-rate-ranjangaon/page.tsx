@@ -40,9 +40,9 @@ export const metadata: Metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/models/hero-model.webp",
+        url: "/og.jpg",
         width: 1200,
-        height: 1800,
+        height: 630,
         alt: "Traditional gold jewellery from Baba Jewellers",
       },
     ],

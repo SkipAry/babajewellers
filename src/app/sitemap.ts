@@ -1,22 +1,33 @@
 import type { MetadataRoute } from "next";
+import rates from "../../public/rates.json";
 import { site } from "@/data/site";
 
 export const dynamic = "force-static";
 
+/* `lastModified` only where it is true. It used to be the build time on every
+   URL, so /terms/ claimed to change daily, and Google ignores lastmod for a
+   site once it stops matching reality. Pages that print the rate carry the
+   time the rate was published; the rest carry nothing. */
 export default function sitemap(): MetadataRoute.Sitemap {
+  const withRates = [
+    "/",
+    "/gold-rate-shikrapur/",
+    "/gold-rate-shirur/",
+    "/gold-rate-talegaon-dhamdhere/",
+    "/gold-rate-sanaswadi/",
+    "/gold-rate-ranjangaon/",
+    "/gold-rate-wagholi/",
+  ];
+  const others = [
+    "/offers/",
+    "/bridal-jewellery/",
+    "/schemes/",
+    "/elite-plan/",
+    "/privacy/",
+    "/terms/",
+  ];
   return [
-    { url: `${site.url}/`, lastModified: new Date(), changeFrequency: "monthly", priority: 1 },
-    { url: `${site.url}/gold-rate-shikrapur/`, lastModified: new Date(), changeFrequency: "daily", priority: 0.9 },
-    { url: `${site.url}/gold-rate-shirur/`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-    { url: `${site.url}/gold-rate-talegaon-dhamdhere/`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-    { url: `${site.url}/gold-rate-sanaswadi/`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-    { url: `${site.url}/gold-rate-ranjangaon/`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-    { url: `${site.url}/gold-rate-wagholi/`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-    { url: `${site.url}/offers/`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${site.url}/bridal-jewellery/`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 },
-    { url: `${site.url}/schemes/`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 },
-    { url: `${site.url}/elite-plan/`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${site.url}/privacy/`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.2 },
-    { url: `${site.url}/terms/`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.2 },
+    ...withRates.map((p) => ({ url: site.url + p, lastModified: rates.updatedAt })),
+    ...others.map((p) => ({ url: site.url + p })),
   ];
 }

@@ -130,9 +130,9 @@ export const metadata: Metadata = {
        where a Shikrapur rate link actually travels. */
     images: [
       {
-        url: "/models/hero-model.webp",
+        url: "/og.jpg",
         width: 1200,
-        height: 1800,
+        height: 630,
         alt: "Traditional gold jewellery from Baba Jewellers, Shikrapur",
       },
     ],
@@ -213,7 +213,7 @@ export default function GoldRatePage() {
         url: `${site.url}/gold-rate-shikrapur/`,
         name: `Gold Rate Today in Shikrapur, Pune — ${IST_TODAY}`,
         description:
-          "Daily 24K, 22K and 18K gold rates per 10 grams, and silver item rates per kilogram, in Shikrapur, Pune.",
+          "Daily 24K, 22K and 18K gold rates per 10 grams, and the silver rate per kilogram, in Shikrapur, Pune.",
         inLanguage: "en-IN",
         isPartOf: { "@id": `${site.url}/#website` },
         /* The layout publishes one JewelryStore per branch — #store-karanje
@@ -269,7 +269,7 @@ export default function GoldRatePage() {
               Gold Rate Today in Shikrapur, Pune
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-center text-base leading-relaxed text-ink/75">
-              Live 24K, 22K and 18K gold rates per 10 grams, and silver item rates per kilogram, at Baba
+              Live 24K, 22K and 18K gold rates per 10 grams, and the silver rate per kilogram, at Baba
               Jewellers, Pune–Nagar Road, Shikrapur — updated every morning.
               Ask in store for the exact rate at the time of purchase.
             </p>
@@ -348,10 +348,10 @@ export default function GoldRatePage() {
         <section className="bg-ivory-warm py-14 md:py-16" lang="mr">
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
             <h2 className="font-display text-3xl font-bold text-maroon-deep">
-              शिक्रापूर — आजचा सोन्याचा भाव
+              शिक्रापूर — आजचा सोन्याचा दर
             </h2>
             <p className="mt-5 text-base leading-relaxed text-ink/80">
-              सोन्याचा दर जगभरात एकच असतो आणि तो रोज बदलतो. वरील दर दररोज
+              सोन्याचा दर रोज बदलतो. वरील दर दररोज
               सकाळी अद्ययावत केला जातो. आमची दोन्ही दुकाने शिक्रापूरमध्ये
               आहेत.
             </p>

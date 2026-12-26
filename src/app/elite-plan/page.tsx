@@ -56,9 +56,9 @@ export const metadata: Metadata = {
        Same image as the homepage — see the note on the rate page. */
     images: [
       {
-        url: "/models/hero-model.webp",
+        url: "/og.jpg",
         width: 1200,
-        height: 1800,
+        height: 630,
         alt: "Traditional gold jewellery from Baba Jewellers, Shikrapur",
       },
     ],

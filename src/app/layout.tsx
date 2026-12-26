@@ -97,19 +97,17 @@ export const metadata: Metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/models/hero-model.webp",
+        url: "/og.jpg",
         width: 1200,
-        height: 1800,
+        height: 630,
         alt: "Traditional gold jewellery from Baba Jewellers",
       },
     ],
   },
   twitter: {
+    /* Card type only. Title, text and image fall back to each page's own
+       openGraph; set here, they overrode it on every page. */
     card: "summary_large_image",
-    title: "Baba Jewellers | Where Trust Meets Tradition",
-    description:
-      "100% BIS Hallmarked gold and silver jewellery in Shikrapur, Pune — since 2008.",
-    images: ["/models/hero-model.webp"],
   },
   robots: { index: true, follow: true },
   /* Omitted entirely when unset — an empty verification tag is worse than

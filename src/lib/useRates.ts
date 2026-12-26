@@ -176,7 +176,7 @@ export type DisplayRow = {
 
 /**
  * The rows exactly as the shop's rate card lists them: three gold
- * purities per 10 grams, then the two silver items per kilogram.
+ * purities per 10 grams, then silver per kilogram.
  *
  * One function so the six places that render rates cannot drift apart —
  * which they previously could, since each built its own row list.

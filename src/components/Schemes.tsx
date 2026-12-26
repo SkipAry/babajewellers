@@ -44,6 +44,8 @@ export default function Schemes({
   variant?: "section" | "page";
 } = {}) {
   const isPage = variant === "page";
+  /* Under an h1 the cards are h2; under the homepage h2 they are h3. */
+  const CardHeading = isPage ? "h2" : "h3";
   const enquiry = (name: string) =>
     `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(
       `नमस्कार बाबा ज्वेलर्स, मला ${name} बद्दल अधिक माहिती हवी आहे.`
@@ -83,12 +85,12 @@ export default function Schemes({
                       </span>
                     </span>
                     <div className="min-w-0">
-                      <h3
+                      <CardHeading
                         lang="mr"
                         className="font-display text-[1.45rem] font-bold leading-[1.35] text-maroon-deep"
                       >
                         {s.name}
-                      </h3>
+                      </CardHeading>
                       <p className="mt-1 text-[11px] font-semibold uppercase tracking-caps text-ink/45">
                         {s.nameEn}
                       </p>
