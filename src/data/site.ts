@@ -330,6 +330,42 @@ const allOffers: Offer[] = [
     // Not printed on the banner; confirmed by the shop on 11 Sep 2026.
     validTill: "2026-09-27",
   },
+  {
+    id: "rajatdhan-silver-0-percent",
+    image: "/offers/rajatdhan-silver-0-percent.webp",
+    imageMobile: "/offers/rajatdhan-silver-0-percent-mobile.webp",
+    alt:
+      "Baba Jewellers Rajatdhan offer — 0% making charges on silver jewellery. " +
+      "Silver anklets with coloured stones worn with a gold-bordered saree.",
+    headlineMr: "चांदीच्या दागिन्यांवर ०% घडणावळ",
+    headline: "0% making charges on silver jewellery",
+    validTill: "2027-01-26",
+
+    /* NO makingChargePercent — deliberately.
+       
+       That field feeds the SIX GOLD rate pages' titles and the price
+       calculator (see its doc comment above, and locationMetaCtrTest in
+       LocationRatePage.tsx). This offer is silver only. Setting
+       makingChargePercent: 0 would be picked up by `makingChargeOffer`
+       below — typeof 0 === "number" — and would print "0% Off Making" in
+       the title of every gold rate page and feed 0% into the gold price
+       calculator. That is a false price claim on gold, not a formatting
+       bug. The existing Ganeshotsav silver offer above omits it for the
+       same reason.
+
+       If a gold making-charge offer starts later, it gets its own entry
+       with its own percentage, and `makingChargeOffer` finds that one. */
+
+    /* `detail` rather than the fallback copy: the fallback explains a
+       making-charges discount in the abstract, and this one needs to say
+       "silver" out loud or a reader lands on it from a gold rate page and
+       assumes it applies to gold. */
+    detail:
+      "Making charges are what you pay for the craftsmanship on top of the " +
+      "metal. On silver jewellery, for this offer, there are none — you pay " +
+      "the silver rate on the day plus GST, and nothing for the making. " +
+      "Applies to silver only; gold is quoted at its usual making charges.",
+  },
 ];
 
 /* Build-time expiry. Compared date-only in IST so an offer lasts through
