@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { offers } from "@/data/site";
+import { creativesOf, offers } from "@/data/site";
 
 /**
  * OFFERS — the auto-advancing banner strip directly under the hero.
@@ -29,7 +29,21 @@ export default function Offers() {
   const [tabHidden, setTabHidden] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
 
-  const many = offers.length > 1;
+  /* One slide per CREATIVE, not per offer. An offer with `alsoShow`
+     contributes a slide for each of its pictures while staying a single
+     offer everywhere else — the dots, the autoplay wrap and the slide
+     count all follow this list so they cannot drift apart from what is
+     actually on screen. `headline` rides along so each slide's link and
+     dot label still name the deal it belongs to. */
+  const slides = offers.flatMap((offer) =>
+    creativesOf(offer).map((c, n) => ({
+      ...c,
+      key: `${offer.id}-${n}`,
+      headline: offer.headline,
+    }))
+  );
+
+  const many = slides.length > 1;
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -71,13 +85,13 @@ export default function Offers() {
     const id = setInterval(() => {
       const el = trackRef.current;
       if (!el || el.clientWidth === 0) return;
-      const next = (Math.round(el.scrollLeft / el.clientWidth) + 1) % offers.length;
+      const next = (Math.round(el.scrollLeft / el.clientWidth) + 1) % slides.length;
       el.scrollTo({ left: el.clientWidth * next, behavior: "smooth" });
     }, INTERVAL_MS);
     return () => clearInterval(id);
   }, [paused, many]);
 
-  if (offers.length === 0) return null;
+  if (slides.length === 0) return null;
 
   return (
     <section
@@ -121,13 +135,13 @@ export default function Offers() {
             onScroll={onScroll}
             className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
           >
-            {offers.map((offer, i) => (
+            {slides.map((slide, i) => (
               <li
-                key={offer.id}
+                key={slide.key}
                 className="w-full shrink-0 snap-center"
                 role="group"
                 aria-roledescription={many ? "slide" : undefined}
-                aria-label={many ? `${i + 1} of ${offers.length}` : undefined}
+                aria-label={many ? `${i + 1} of ${slides.length}` : undefined}
               >
                 {/* Two creatives, not one cropped one: the 3:1 banner is
                     only ~125px tall on a 375px phone, so the shop had the
@@ -147,20 +161,20 @@ export default function Offers() {
                     a click, so this does not fight the scroll gesture. */}
                 <Link
                   href="/offers/"
-                  aria-label={`${offer.headline} — see offer details`}
+                  aria-label={`${slide.headline} — see offer details`}
                   className="block"
                 >
                   <picture>
                     <source
                       media="(max-width: 639px)"
-                      srcSet={offer.imageMobile}
+                      srcSet={slide.imageMobile}
                       width={1200}
                       height={600}
                     />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={offer.image}
-                      alt={offer.alt}
+                      src={slide.image}
+                      alt={slide.alt}
                       width={1602}
                       height={534}
                       loading="lazy"
@@ -176,12 +190,12 @@ export default function Offers() {
 
           {many ? (
             <div className="mt-5 flex items-center justify-center gap-1">
-              {offers.map((offer, i) => (
+              {slides.map((slide, i) => (
                 <button
-                  key={offer.id}
+                  key={slide.key}
                   type="button"
                   onClick={() => goTo(i)}
-                  aria-label={`Show offer ${i + 1}: ${offer.headline}`}
+                  aria-label={`Show offer ${i + 1}: ${slide.headline}`}
                   aria-current={i === index}
                   className="flex h-11 w-8 items-center justify-center"
                 >

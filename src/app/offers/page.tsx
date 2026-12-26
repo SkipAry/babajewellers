@@ -3,7 +3,14 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import MobileActions from "@/components/MobileActions";
-import { mapsLinkFor, makingChargeOffer, offers, site, stores } from "@/data/site";
+import {
+  creativesOf,
+  mapsLinkFor,
+  makingChargeOffer,
+  offers,
+  site,
+  stores,
+} from "@/data/site";
 
 /**
  * RUNNING OFFERS — the page that carries the offers as TEXT.
@@ -91,7 +98,12 @@ const offersDescription = (() => {
   if (!lead) {
     return `Gold and silver jewellery offers at Baba Jewellers, Shikrapur, Pune. सोन्या-चांदीच्या दागिन्यांवर ऑफर.`;
   }
-  const till = lead.validTill ? ` till ${shortDate(lead.validTill)}` : "";
+  /* `hideValidTill` suppresses the date here as well as on the page: the
+     description is read by a person in the search result, so leaving the
+     deadline in it would defeat the point of hiding it on the page. The
+     schema's validThrough still carries the real date. */
+  const till =
+    lead.validTill && !lead.hideValidTill ? ` till ${shortDate(lead.validTill)}` : "";
   /* Devanagari digits in the Marathi clause. A Marathi reader parses "6%"
      fine, but "६%" is what the language actually uses, and this line is
      the part of the snippet doing the heavy lifting on CTR. */
@@ -259,32 +271,37 @@ export default function OffersPage() {
                       >
                         {offer.headlineMr}
                       </p>
-                      {offer.validTill ? (
+                      {offer.validTill && !offer.hideValidTill ? (
                         <p className="mt-3 text-sm font-semibold uppercase tracking-caps text-maroon-soft">
                           Valid till {ordinalDate(offer.validTill)}
                         </p>
                       ) : null}
 
-                      {/* Same two creatives the homepage strip uses: the 2:1
-                          re-layout below 640px, the 3:1 banner above it. */}
-                      <picture>
-                        <source
-                          media="(max-width: 639px)"
-                          srcSet={offer.imageMobile}
-                          width={1200}
-                          height={600}
-                        />
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={offer.image}
-                          alt={offer.alt}
-                          width={1602}
-                          height={534}
-                          loading="lazy"
-                          decoding="async"
-                          className="mt-6 aspect-[2/1] w-full rounded-sm object-cover sm:aspect-[3/1]"
-                        />
-                      </picture>
+                      {/* Same creatives the homepage strip uses: the 2:1
+                          re-layout below 640px, the 3:1 banner above it.
+                          An offer with `alsoShow` stacks all of its
+                          artwork here, one under the next — still one
+                          offer, several pictures of it. */}
+                      {creativesOf(offer).map((c) => (
+                        <picture key={c.image}>
+                          <source
+                            media="(max-width: 639px)"
+                            srcSet={c.imageMobile}
+                            width={1200}
+                            height={600}
+                          />
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={c.image}
+                            alt={c.alt}
+                            width={1602}
+                            height={534}
+                            loading="lazy"
+                            decoding="async"
+                            className="mt-6 aspect-[2/1] w-full rounded-sm object-cover sm:aspect-[3/1]"
+                          />
+                        </picture>
+                      ))}
 
                       {/* An offer carrying its own `detail` uses it; the
                           fallback below only makes sense for a making-charges

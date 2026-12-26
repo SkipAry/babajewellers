@@ -169,6 +169,9 @@ export const offerCatalog = [
    which is fine here because the daily rates workflow commits to main
    every morning and that redeploys the site, so an expired banner
    disappears within a day. Set to null for an offer with no end date.  */
+/** One banner pair: the 3:1 wide version and its 2:1 re-layout. */
+export type OfferCreative = { image: string; imageMobile: string; alt: string };
+
 export type Offer = {
   id: string;
   /** Banner creative, 3:1. Lives in public/offers/. */
@@ -186,6 +189,32 @@ export type Offer = {
   headline: string;
   /** ISO date, or null for no end date. */
   validTill: string | null;
+  /**
+   * Expire on `validTill`, but do not PRINT the date anywhere a visitor
+   * reads it — not on /offers/, not in the page description.
+   *
+   * The offer still disappears on its own at build time on that date;
+   * this only suppresses the countdown. Asked for 26 Dec 2026: the shop
+   * would rather not advertise a deadline it might extend.
+   *
+   * The schema's `validThrough` KEEPS the real date. It is a factual
+   * machine-readable claim about when the offer ends, it is true, and
+   * removing it to match the visible copy would mean telling search
+   * engines less than we know for no gain.
+   */
+  hideValidTill?: boolean;
+  /**
+   * Extra creatives for the SAME offer, shown alongside the primary one
+   * rather than instead of it.
+   *
+   * Different from `seasonal`, which SWAPS the artwork for a festival.
+   * This shows both: the homepage strip gets one slide per creative, and
+   * /offers/ stacks them under the one offer. Still one Offer in the
+   * schema and one entry in the list — two pictures of one deal, not two
+   * deals. Each needs its own 3:1 and 2:1 pair for the same reason the
+   * primary does.
+   */
+  alsoShow?: OfferCreative[];
   /**
    * Festival or occasion this offer belongs to — "Diwali", "Dussehra".
    *
@@ -332,14 +361,25 @@ const allOffers: Offer[] = [
   },
   {
     id: "rajatdhan-silver-0-percent",
-    image: "/offers/rajatdhan-silver-0-percent.webp",
-    imageMobile: "/offers/rajatdhan-silver-0-percent-mobile.webp",
+    image: "/offers/rajatdhan-silver-feet.webp",
+    imageMobile: "/offers/rajatdhan-silver-feet-mobile.webp",
     alt:
       "Baba Jewellers Rajatdhan offer — 0% making charges on silver jewellery. " +
       "Silver anklets with coloured stones worn with a gold-bordered saree.",
     headlineMr: "चांदीच्या दागिन्यांवर ०% घडणावळ",
     headline: "0% making charges on silver jewellery",
     validTill: "2027-01-26",
+    /* Runs out on its own on 26 Jan; the date is not printed. */
+    hideValidTill: true,
+    alsoShow: [
+      {
+        image: "/offers/rajatdhan-silver-velvet.webp",
+        imageMobile: "/offers/rajatdhan-silver-velvet-mobile.webp",
+        alt:
+          "Baba Jewellers Rajatdhan offer — 0% making charges on silver " +
+          "jewellery. Two stone-set silver anklets on burgundy velvet.",
+      },
+    ],
 
     /* NO makingChargePercent — deliberately.
        
@@ -428,6 +468,15 @@ export const offers: Offer[] = allOffers
  */
 export const makingChargeOffer =
   offers.find((o) => typeof o.makingChargePercent === "number") ?? null;
+
+/* Every creative for one offer, primary first. One picture per entry —
+   callers map this rather than reading `image`/`imageMobile` directly, so
+   an offer with `alsoShow` renders all of its artwork and one without
+   behaves exactly as before. */
+export const creativesOf = (o: Offer): OfferCreative[] => [
+  { image: o.image, imageMobile: o.imageMobile, alt: o.alt },
+  ...(o.alsoShow ?? []),
+];
 
 /* ── The six Baba Jewellers promises ────────────────────────── */
 export const promises = [
